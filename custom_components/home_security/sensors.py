@@ -48,7 +48,7 @@ def _domain_filter(data: Any) -> bool:
 
 def _payload(state: State) -> dict[str, Any]:
     changed: datetime = state.last_changed
-    return {
+    payload = {
         "entity_id": state.entity_id,
         "state": state.state,
         "domain": state.domain,
@@ -56,6 +56,11 @@ def _payload(state: State) -> dict[str, Any]:
         "name": state.attributes.get("friendly_name"),
         "changed": changed.isoformat(),
     }
+    if state.domain == "lock":
+        # How the lock says it was worked (a code, a fob), where it says: text or null.
+        by = state.attributes.get("changed_by")
+        payload["changed_by"] = by if isinstance(by, str) else None
+    return payload
 
 
 class SensorPusher:

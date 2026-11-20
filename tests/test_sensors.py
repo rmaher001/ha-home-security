@@ -271,3 +271,26 @@ async def test_a_409_on_a_snapshot_does_not_start_another_at_once(
     await hass.async_block_till_done()
     await wait_for(lambda: len(engine.sensor_posts) == before + 1)
     assert engine.sensor_posts[-1]["snapshot"] is True
+
+
+async def test_a_lock_says_how_it_was_worked_and_nothing_else_does(
+    hass: HomeAssistant, engine: FakeEngine, config_entry: MockConfigEntry, house: None
+) -> None:
+    hass.states.async_set("lock.side", "locked", {"changed_by": 7})  # not text: sent as null
+    hass.states.async_set(
+        "binary_sensor.den_window", "on", {"device_class": "window", "changed_by": "x"}
+    )
+    await setup_integration(hass, config_entry)
+    await wait_for(lambda: engine.sensor_posts)
+    states = by_id(engine.sensor_posts[0])
+    assert states["lock.front"]["changed_by"] is None  # the lock says nothing of it
+    assert states["lock.side"]["changed_by"] is None
+    assert "changed_by" not in states["binary_sensor.den_window"]
+    assert "changed_by" not in states["person.alex"]
+    engine.sensor_posts.clear()
+    hass.states.async_set("lock.front", "unlocked", {"changed_by": "Code 3"})
+    await hass.async_block_till_done()
+    await flush(hass)
+    await wait_for(lambda: engine.sensor_posts)
+    change = by_id(engine.sensor_posts[0])["lock.front"]
+    assert change["state"] == "unlocked" and change["changed_by"] == "Code 3"
