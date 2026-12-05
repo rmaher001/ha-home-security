@@ -152,6 +152,10 @@ const STYLE = `
   .s-all { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--hs-family); border: 0; color: #10202b; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
   .s-player { position: relative; max-width: 360px; margin: 8px 0 0; }
   .s-player.s-full { max-width: none; width: calc(100% + 112px); margin-left: -112px; }
+  /* On a phone every camera is as wide as the page from the start (#50 in home-security). */
+  @media (max-width: 600px) {
+    .s-player { max-width: none; width: calc(100% + 112px); margin-left: -112px; }
+  }
   .s-pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #37474F; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
   .s-pic video, .s-pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
   .s-pic img { -webkit-user-drag: none; user-select: none; }
@@ -227,8 +231,11 @@ function when(iso) {
   const days = (Date.now() - date) / 86400000;
   const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   if (days < 1 && date.getDate() === new Date().getDate()) return `Today ${time}`;
-  return `${date.toLocaleDateString([], { weekday: "short" })} ${time}`;
+  return `${dayAndDate(date)}, ${time}`;
 }
+
+// "Tue, Dec 1": the weekday alone doesn't say which Tuesday (#50 in home-security).
+const dayAndDate = (date) => date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 
 // Signed picture URLs live an hour; reuse each for 50 minutes, per source, so a re-render
 // never asks again. Keyed by story and its `updated`, so a story that changes gets a fresh
@@ -486,14 +493,14 @@ function timeOfDay(iso) {
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-// A time of day; with the weekday when it isn't today.
+// A time of day; with the weekday and the date when it isn't today.
 function clockTime(iso) {
   const time = timeOfDay(iso);
   if (time === null) return null;
   const date = new Date(iso);
   const now = new Date();
   if (Date.now() - date < 86400000 && date.getDate() === now.getDate()) return time;
-  return `${date.toLocaleDateString([], { weekday: "short" })} ${time}`;
+  return `${dayAndDate(date)}, ${time}`;
 }
 
 function parseNames(raw) {

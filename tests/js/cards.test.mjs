@@ -7455,3 +7455,36 @@ test("the next copy loading does not change what is on show", async () => {
     }
   });
 });
+
+// The date goes with the time (#50 in home-security): "Tue 11:33 AM" doesn't say which Tuesday.
+
+const dated = (iso) => {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return `${day}, ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+};
+
+test("an alert from another day says its date with the weekday and the time", async () => {
+  const daysAgo = (days, minutes = 0) => new Date(Date.now() - days * 86400000 - minutes * 60000).toISOString();
+  const detail = visitDetail();
+  detail.visit.stops.forEach((stop, i) => (stop.time = daysAgo(3, 12 - i)));
+  const week = await openVisit(withClips(withDetail(fakeSource(), detail)), "gV", { started: daysAgo(3, 12) });
+  const text = texts(week);
+  const alerted = detail.visit.stops[1].time;
+  assert.ok(text.includes(`Trial alert at ${dated(alerted)}`), text);
+  assert.ok(text.includes(`Garage at ${dated(alerted)}.`), text);
+  assert.match(dated(alerted), /\d/); // a day of the month, not only "Tue"
+  assert.ok(text.includes(dated(daysAgo(3, 12))), text); // the row in the week's list
+});
+
+test("today's alert still reads as a time alone", async () => {
+  const detail = visitDetail();
+  const week = await openVisit(withClips(withDetail(fakeSource(), detail)));
+  assert.ok(texts(week).includes(`Trial alert at ${at(detail.visit.stops[1].time)}`));
+});
+
+test("on a phone every camera's player is as wide as the page without a tap", () => {
+  const source = readFileSync(new URL("../../custom_components/home_security/frontend/home-security-cards.js", import.meta.url), "utf8");
+  const phone = /@media \(max-width: 600px\) \{([^@]*?)\n  \}/.exec(source)?.[1] ?? "";
+  assert.match(phone, /\.s-player \{[^}]*max-width: none;[^}]*width: calc\(100% \+ 112px\);[^}]*margin-left: -112px;/);
+});
