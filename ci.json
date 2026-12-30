@@ -1,0 +1,1 @@
+{"test": ["sh", "-c", "uv run --locked pytest -q && uv run --locked ruff check . && uv run --locked ruff format --check ."], "deploy": "none"}
