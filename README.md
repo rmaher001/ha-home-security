@@ -83,3 +83,7 @@ uv sync
 uv run pytest -q
 uv run ruff check . && uv run ruff format --check .
 ```
+
+`main` takes no direct push: commit on a branch, push it, open a pull request (`gh pr create`), then
+`gh pr merge --auto --rebase`. GitHub merges it by itself when the check `test` is green
+(`.github/workflows/test.yml`: the commands above, with Node.js for the cards' tests).

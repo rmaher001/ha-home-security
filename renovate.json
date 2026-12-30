@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "The check `test` runs each new version",
+  "extends": [
+    "local>rmaher001/homelab-infra//renovate/tested"
+  ],
+  "packageRules": [
+    {
+      "description": "The Home Assistant the tests run on: raised together with the one that is used, not by itself",
+      "matchPackageNames": [
+        "pytest-homeassistant-custom-component",
+        "home-assistant-frontend"
+      ],
+      "enabled": false
+    }
+  ]
+}
