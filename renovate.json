@@ -1,8 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "The check `test` runs each new version",
+  "description": "The check `test` runs each new version. Nothing merges by itself: HACS follows the newest commit, so every merge shows an update that needs a restart",
   "extends": [
-    "local>rmaher001/homelab-infra//renovate/tested"
+    "local>rmaher001/homelab-infra//renovate/shared"
   ],
   "packageRules": [
     {
