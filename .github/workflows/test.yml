@@ -1,0 +1,31 @@
+# `test` is the check main requires: a change gets in only by a pull request that passed it. It runs on GitHub's own machines.
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      # tests/test_cards_js.py runs the JavaScript ones too, and is skipped without Node: that must not pass for a green
+      - name: The tests
+        run: |
+          set -o pipefail
+          uv run --locked pytest -q -rs | tee "$RUNNER_TEMP/out"
+          ! grep '^SKIPPED' "$RUNNER_TEMP/out"
+      - name: The linter
+        run: uv run --locked ruff check . && uv run --locked ruff format --check .

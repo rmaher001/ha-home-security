@@ -321,9 +321,7 @@ class FakeEngine:
         """Live: a frame at a time, the next only after the viewer saw the first."""
         if not self._authorized(request):
             return self._refuse()
-        resp = web.StreamResponse(
-            headers={"Content-Type": "application/octet-stream"}
-        )
+        resp = web.StreamResponse(headers={"Content-Type": "application/octet-stream"})
         await resp.prepare(request)
         for n in range(3):
             await resp.write(LIVE_PART % n)
